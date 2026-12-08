@@ -41,5 +41,6 @@ fd9f9788f83e44eed7aeaeeb96def5b605c2b98e2eba6e641b4618cd1fea3ef4
 SHA-256 of the complete manuscript-and-proof ZIP:
 
 ```text
-8d7df0fe23cc4df632361a314e8228924c9905dd7dbcac2231b2a1a61ae07be4
+a21d42c4aeb538123dd032788f7e51c11704cced91053d61062ce3f56387adec
 ```
+
