@@ -1,0 +1,55 @@
+Lean (version 4.23.0, x86_64-unknown-linux-gnu, commit 50aaf682e9b74ab92880292a25c68baa1cc81c87, Release)
+
+Source bundle: 96 Lean files, including the executable replay.
+Mathematical development: 92 modules compiled from source.
+Concrete replay: 1,301,192 shared nodes and 28,314 large collision cases.
+Both witness files were regenerated from the bundled C++ sources and compared byte for byte.
+
+The mathematical development was also imported with lean -t0.
+'Rule54Lean.Route.physicalSweep' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rule54Lean.InfiniteOrbit.infinite_simulation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rule54Lean.OrdinarySampler.sampled_trace_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Final axiom reports
+'Rule54Lean.NativeReplay.all_collisions' depends on axioms: [propext,
+ Classical.choice,
+ Lean.ofReduceBool,
+ Lean.trustCompiler,
+ Quot.sound]
+'Rule54Lean.WeakUniversality.simulation_iff' depends on axioms: [propext,
+ Classical.choice,
+ Lean.ofReduceBool,
+ Lean.trustCompiler,
+ Quot.sound]
+'Rule54Lean.WeakUniversality.halting_observation' depends on axioms: [propext,
+ Classical.choice,
+ Lean.ofReduceBool,
+ Lean.trustCompiler,
+ Quot.sound]
+'Rule54Lean.WeakUniversality.halting_iff' depends on axioms: [propext,
+ Classical.choice,
+ Lean.ofReduceBool,
+ Lean.trustCompiler,
+ Quot.sound]
+'Rule54Lean.WeakUniversality.infinite_run' depends on axioms: [propext,
+ Classical.choice,
+ Lean.ofReduceBool,
+ Lean.trustCompiler,
+ Quot.sound]
+'Rule54Lean.WeakUniversality.simulated_at_clock' depends on axioms: [propext,
+ Classical.choice,
+ Lean.ofReduceBool,
+ Lean.trustCompiler,
+ Quot.sound]
+'Rule54Lean.WeakUniversality.weak_universality' depends on axioms: [propext,
+ Classical.choice,
+ Lean.ofReduceBool,
+ Lean.trustCompiler,
+ Quot.sound]
+'Rule54Lean.WeakUniversality.rule54_simulates' depends on axioms: [propext,
+ Classical.choice,
+ Lean.ofReduceBool,
+ Lean.trustCompiler,
+ Quot.sound]
+'Rule54Lean.UniversalCheckpoint.common_tails' depends on axioms: [propext, Quot.sound]
+Verified Rule54Lean.WeakUniversality.weak_universality

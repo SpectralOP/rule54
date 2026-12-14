@@ -1,0 +1,190 @@
+\section{A conditional queue operation in Rule 54}\label{sec:writer}
+
+The queue occupies the space between two banks of stationary words. Its head
+is the easternmost record. The left bank supplies the letters of the program
+in the order in which a westbound packet meets them. The right bank consists
+of identical receivers $V_q$, with $q=1241$. To delete the head $x$ and
+conditionally append a word $w$, one must use $x$ throughout the writing of
+$w$, even though the record holding $x$ disappears at the start. The
+construction stores this one bit in the amplitude of the packet that travels
+between the banks. Throughout this section, amplitude $n$ means the
+integer labeling the explicit word $B_n$ or $E_n$.
+
+\subsection{Reading a record and writing one letter}
+
+Write $T(b)=T_{2+16b}$ for the stationary record holding $b\in\{0,1\}$.
+The following three collisions determine the role of the right bank.
+In all three the receiver is consumed. A westbound mask acquires its
+canonical form when it next meets a surviving record.
+\[
+\begin{array}{ccl}
+\text{arrival at }V_q & \text{departure} & \text{action}\\ \hline
+ E_2 & Y\ \text{west} & \text{delete the next record encountered}\\
+ E_m,\quad 5\le m<q & \mathtt{1}^{4(q-m)}\ \text{west}
+                        & \text{normalize to } B_{q-m}\text{ at a record}\\
+ E_{q+2} & E_2\ \text{east} & \text{continue to the next receiver}
+\end{array}
+\]
+The table specifies the words. The underlying collision identities also
+specify their integer offsets and elapsed times. For example, let $[W@a,\ldots]$ specify words at their
+starting positions in an otherwise uniform row of hexadecimal $\mathtt d$
+digits. Write $\mathcal H$ for one grouped update of the whole row. The first identity is
+\begin{equation}\label{eq:active-receiver}
+\mathcal H^{65536} [V_q@0,E_2@(-15)]
+             =[Y@(19-65536)].
+\end{equation}
+The finite collision verification in Section~\ref{sec:certificate} establishes these identities on
+the entire integer line.
+
+When $Y$ reaches the head $T_k$, it removes the head and emits
+$\mathtt{11d}\,\mathtt{1}^{4q+2k-2}$ westward. Set
+$R_n=\mathtt{11d}\,\mathtt{1}^{4n-2}$. The emitted word is $R_{q+1}$
+for a zero and $R_{q+9}$ for a one. At the next record $R_n$ becomes
+$B_n$, preserving that record. Farther west, each surviving record
+transmits $B_n$ unchanged as a word and transmits $E_n$ on an
+eastward crossing. The collision positions account for a small displacement
+from uninterrupted flight. Thus the first possible amplitudes at the left
+bank are $1242$ and $1250$. Every use of normalization below has a
+surviving record available under the queue invariant in
+Proposition~\ref{prop:physical-pop}.
+
+Suppose a particular stage can receive $B_{\ell}$ if $x=0$ and
+$B_{\ell+\delta}$ if $x=1$. The positive difference $\delta$ and the
+lower amplitude $\ell$ are determined by the program and the position
+within its word. Write $b$ for the letter prescribed at this stage. Define
+\[
+ \alpha_0=1,\qquad \alpha_1=4,\qquad
+ \kappa(0)=1,\qquad \kappa(1)=10.
+\]
+A string of sacrificial stations first reduces both amplitudes by
+$\ell-\alpha_b$. A station of charge $c$ takes $B_n$ to $B_{n-c}$ and is
+consumed, provided $c<n$. The stations of charge $3,4,5$ are respectively
+$\mathtt{c7c3f77777ef}$, $\mathtt{c71f870eee1}$ and $\mathtt{c71dc77ef}$.
+After these subtractions the arriving amplitude is exactly $\alpha_b$ or
+$\alpha_b+\delta$. We prove below that the prescribed subtraction always exists.
+
+Next come a candidate record and a terminal, in that order going west.
+Put $h=6$ for an intermediate letter and $h=2$ for the final letter, and
+write $s=h+\delta$. Their full stationary words are
+\[
+\begin{array}{ccl}
+ b & \text{candidate site} & \text{terminal site}\\ \hline
+ 0 & \mathtt{c7ee1}\,T_2 & \mathtt f\,\mathtt7^{2s-2}\,\mathtt{e1c7ef}\\
+ 1 & T_{18} & \mathtt c\,\mathtt7^{2s-9}\,\mathtt{c7e1f70e1}.
+\end{array}
+\]
+On the first crossing of a zero candidate, the five-digit prefix is spent
+and the candidate becomes a $T_2$ at offset $+5$ from the original
+site. At a one candidate the $T_{18}$ is already present and the
+westbound train passes through. In each case the terminal receives one
+of two specific westbound masks, disappears, and sends a reply back to
+the candidate. The writer identities have the following consequence.
+\begin{equation}\label{eq:branch-write}
+\begin{array}{ccl}
+ \text{arrival after subtraction} & \text{record left at candidate}
+                                      & \text{canonical eastbound reply}\\ \hline
+ \alpha_b         & \text{empty} & E_{h+\delta+\kappa(b)}\\
+ \alpha_b+\delta  & T(b) & E_h .
+\end{array}
+\end{equation}
+To see where the third column is measured, follow the reply from the
+terminal. On the upper line of~\eqref{eq:branch-write}, it erases the
+candidate. The resulting raw eastbound mask becomes the displayed train
+at the first older record it encounters. The identities cover both
+possible values of that older record. On the lower line, the reply leaves
+the candidate in place and is already $E_h$ as it departs. The older
+records are preserved on both routes. In particular the two branches
+spend the same part of the left bank. The record left by a successful
+write is west of all preceding records, hence is at the tail of the
+queue.
+
+For a numerical example, take an instruction whose first programmed bit
+is $b=0$. The debit is $1242-1=1241=412\cdot3+5$. The two possible
+packets thus enter the candidate at amplitudes $1$ and $9$. At this
+intermediate letter $h=6$. Deleting a zero head yields $E_{15}$ and an
+empty candidate site. Deleting a one head yields $E_6$ and a stored
+zero. The next receiver returns westbound amplitudes $1226$ and $1235$
+after normalization. Their difference has increased from $8$ to $9$.
+The stored zero illustrates why the head bit $x$ and the program bit $b$
+play distinct roles. Figure~\ref{fig:writer} follows this example through the turning point at the terminal.
+\begin{figure}[tb]
+\centering
+\includegraphics[width=.93\linewidth]{fig_writer.pdf}
+\caption{Order of encounters at the first zero writer. Paired labels give the outcomes for deleted heads 0 and 1, respectively. The older record converts the raw reply to $E_{15}$ on the first branch and transmits $E_6$ on the second. Other record crossings are omitted. Distances and times are schematic.}
+\label{fig:writer}
+\end{figure}
+
+
+\subsection{Conservation of the branch through a word}
+
+Extend $\kappa$ additively to words, with $\kappa(\varepsilon)=0$.
+All words supplied by the compiled cyclic program end in $1$ and have
+weight $q-8=1233$. We first work in the finite sequence of encounters
+obtained by visiting the records and the unused bank sites in their spatial
+order. The passage from this description to a trajectory of the full CA
+requires the spacing and clearance argument below.
+\begin{proposition}[One queue instruction]\label{prop:physical-pop}
+Let $w$ be such a word. Start with queue $xv$, at least three of whose
+bits are ones, and with the westbound read command $Y$ approaching its
+head. Suppose the next left-bank stations encode $w$ as above. At the
+next read command the queue is $v$ for $x=0$ and $vw$ for $x=1$. Both
+branches have consumed exactly the left-bank stations for $w$. They have
+consumed $|w|+1$ and $|w|$ fresh right-hand receivers, respectively,
+since the starting read command.
+\end{proposition}
+
+\begin{proof}
+After reading $x$, the word $v$ has at least two ones, and all its
+records persist throughout this instruction. In particular the read
+reply, the passive receiver replies, and the unsuccessful writer replies
+all encounter surviving records. Suppose that a prefix $u$ of $w$ has
+been processed. The data now read $v$ if $x=0$ and $vu$ if $x=1$.
+For the next letter the amplitude separation satisfies
+\begin{equation}\label{eq:weight-conservation}
+ \delta=8+\kappa(u), \qquad
+ \delta+\kappa(\text{unprocessed suffix})=q .
+\end{equation}
+At the first letter $\ell=q+1$. At each subsequent letter
+$\ell=q-6-\delta$. The initial read establishes these assertions for
+$u=\varepsilon$.
+
+Let $b$ be the next letter. We check that its debit $D=\ell-\alpha_b$ is zero
+or a sum of available charges. At the first letter $D$ is at least $3$.
+At later letters $\ell$ equals the remaining weight less six.
+If $b=0$, the suffix still includes the final $1$, so $D\ge 11-6-1=4$.
+If $b=1$ is intermediate, $D\ge20-6-4=10$. For the final $1$ we
+have $D=10-6-4=0$. For every $D\ge3$, write $D-3=3a+r$ with
+$0\le r<3$ and use $a$ charges of $3$ followed by a charge of $3+r$.
+At every subtraction the residual amplitude is at least $\alpha_b>0$, as
+the collision specification requires.
+
+Apply~\eqref{eq:branch-write} and put $\delta'=\delta+\kappa(b)$. If
+$b$ is intermediate, the weight still pending after it is at least ten,
+so $\delta'\le q-10$. Both returning amplitudes $6+\delta'$ and $6$
+lie in the passive range $[5,q)$. The normalized westbound replies are
+\[
+ q-6-\delta'\quad(x=0),\qquad q-6\quad(x=1).
+\]
+They establish the asserted lower amplitude and separation for the next
+letter, while the candidate effects give the claimed data for $ub$.
+The left cursor has passed the same subtractors, candidate and terminal
+on both branches.
+
+At the final letter $b=1$, equation~\eqref{eq:weight-conservation}
+gives $\delta=q-10$ and $\delta'=q$. The one branch returns $E_2$
+and the next receiver issues $Y$. The zero branch returns $E_{q+2}$.
+One receiver converts it to $E_2$, and the following receiver issues
+$Y$. This gives the stated receiver counts and restores the read
+command on both branches. All writer parameters used in the induction
+satisfy either $h=6$, $8\le\delta$ and $\delta+\kappa(b)\le q-10$,
+or $h=2$, $b=1$ and $\delta=q-10$. These are exactly the parameter
+ranges of the certified writer identities.
+\end{proof}
+
+A zero deletion leaves the number of ones unchanged. A one deletion
+appends a word ending in one, so the count of ones cannot decrease.
+The hypothesis on the queue therefore survives indefinitely once supplied
+by the initial encoding. Since the left cursor advances independently
+of $x$, the station lists for all phases can be concatenated into one
+finite period of the left bank. Exhausting an instruction advances the
+cyclic program by one phase even when its entire output was suppressed.

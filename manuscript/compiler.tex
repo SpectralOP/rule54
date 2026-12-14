@@ -1,0 +1,187 @@
+\section{A fixed cyclic program for universal computation}
+\label{sec:compiler}
+
+We construct the program that the Rule~54 stations must execute. At
+phase $p$ of a cyclic program, the queue deletes its leading bit and
+advances the phase by one. If the deleted bit was 1, it also appends a
+prescribed word $A_p$. Two constraints come from the physical
+construction. Each $A_p$ must end in 1 and have weight 1233 when a
+0 costs one unit and a 1 costs ten. The construction below satisfies
+these constraints with 396 phases.
+
+\subsection{A binary tape in a deletion-two tag system}
+
+Fix the 15-state, two-symbol universal Turing machine $U$ of Neary
+and Woods~\cite{nearywoods}, Table~16. Appendix~\ref{app:u15} gives its transitions in binary notation. Fixing $U$ lets the station
+program stay the same for all simulated machines. Its ordinary tape
+is blank outside a finite interval. Given a binary machine $M$ and a
+configuration $a$, encode the transition table of $M$ and the tape of
+$a$ on the initial tape of $U$. The intermediate representation in
+the formalization keeps the two sides of the simulated tape in a
+circular word, separated by a delimiter. A marker identifies the head
+and the control remembers the scanned bit. A move to the right fetches
+the next symbol. A move to the left carries successive symbols through
+one rotation until the predecessor reaches the marker. Crossing the
+delimiter supplies a fresh blank when required. The corresponding
+bi-tag system rotates a data letter at the front and replaces a
+control--data pair by one or two data letters followed by the new
+control. The fixed machine $U$ interprets this finite table.
+At the resulting checkpoints an effective inverse recovers the
+ordinary control and both sides of the tape. The Lean development
+verifies this source simulation against the transition table of $U$,
+including the positive duration of each simulated transition.
+
+For the next reduction we give the productions explicitly.
+A deletion-two tag system acts on a word by
+\[
+             a b v \longmapsto v\rho(a),
+\]
+and stops when fewer than two letters remain. The two sides of the
+tape of $U$ can be stored as natural numbers $\ell,r$, with the bit
+nearest the head in the least significant position on each side.
+The remaining data are the state $i$ and the scanned bit $b$.
+The construction uses unary multiplicities to implement the binary
+counter operations, following the tag-system approach in~\cite{cook2009}.
+For each state introduce $H_i,L_i,R_i,J_i$ and two colored versions
+$X_i^{[0]},X_i^{[1]}$ of each $X_i\in\{H_i,L_i,R_i\}$. A single guard
+letter $G$ brings the alphabet size to $15(4+6)+1=151$.
+
+A machine checkpoint has the form
+\begin{equation}
+  H_i L_i^{2\ell+e}\,G G\, R_i^{2r+f},
+  \qquad e,f\in\{0,1\},\quad e+f=b .
+  \label{eq:tag-tape}
+\end{equation}
+The choice of side carrying the extra copy can change after a move.
+Either placement decodes to the same scanned bit. The initial word uses $e=b$ and $f=0$. The uncolored
+productions send $X_i$ to $X_i^{[1]}X_i^{[0]}$, send $G$ to $G G$,
+and send $J_i$ to $R_i R_i$. Suppose the instruction on $(i,b)$
+writes $w\in\{0,1\}$ and enters state $j$. The three selected colored
+productions are
+\[
+\begin{array}{c|ccc}
+ & \rho(H_i^{[b]}) & \rho(L_i^{[b]}) & \rho(R_i^{[b]})\\ \hline
+ \text{move right} & H_j^{2-b}L_j^{2w} & L_j^4 & R_j \\
+ \text{move left}  & J_j^{2w}H_j^{2-b} & L_j & R_j^4 .
+\end{array}
+\]
+At an undefined instruction these three productions are empty, with
+one exception. When the undefined instruction reads 1, set
+$\rho(H_i^{[1]})=L_i^{[1]}$. Thus every production has length at most four.
+
+\begin{lemma}\label{lem:tag-step}
+Every defined transition of $U$ takes a positive, finite sequence of
+tag steps from~\eqref{eq:tag-tape} to a checkpoint encoding its
+successor. An undefined transition leads to a tag word of length at
+most one.
+\end{lemma}
+\begin{proof}
+In a sweep through the original word, positions $0,2,4,\ldots$
+supply the productions in order. If the original length is odd, the
+last deletion consumes the first symbol of the accumulated output
+as its second letter. A nonempty first production makes this last
+deletion legal. On~\eqref{eq:tag-tape} a sweep samples $H_i$, one
+guard, and exactly $\ell$ left and $r$ right letters. An unpaired
+extra copy changes the parity of the position at which the guard or
+right block begins, without changing these counts. The result is
+\[
+   C_b\,(L_i^{[1]}L_i^{[0]})^{\ell}\,G G\,
+           (R_i^{[1]}R_i^{[0]})^{r},
+\quad
+   C_0=H_i^{[0]},\qquad C_1=H_i^{[1]}H_i^{[0]}.
+\]
+Indeed, the original length is odd precisely when $b=0$, in which
+case the correction removes $H_i^{[1]}$.
+
+The next sweep selects color $b$ in every colored pair. Its
+odd-length correction again removes a leading symbol when $b=0$.
+For a right move the resulting word is
+$H_j L_j^{4\ell+2w}GG R_j^r$.
+It therefore represents left counter $2\ell+w$, scanned bit
+$r\bmod 2$, and right counter $\lfloor r/2\rfloor$.
+For a left move the desired word is
+$H_j L_j^{\ell}GG R_j^{4r+2w}$. A write of 0 gives it directly.
+On a write of 1, after correction the prefix is $J_j H_j H_j$
+when $b=0$, and $J_j J_j H_j$ when $b=1$. One further deletion
+leaves one $H_j$ at the front and appends two $R_j$'s. The new left
+counter, scanned bit, and right counter are respectively
+$\lfloor\ell/2\rfloor$, $\ell\bmod2$, and $2r+w$.
+
+At an undefined instruction the second sweep can stop early if the
+word becomes too short. If it finishes, the corrected output is $G$
+when $b=0$, or $L_i^{[1]}GG$ when $b=1$. In the latter case one
+deletion gives $G$. Every defined instruction consumes at least the
+initial head pair. Determinism and this strict progress also imply
+the converse for halting, since a finite tag run to a stop can contain
+only finitely many completed machine steps.
+\end{proof}
+
+For example, consider a left move writing 1 on a scanned 0, with
+$\ell=3$ and $r=1$. The second sweep leaves
+$J_jH_jH_jL_j^3GG R_j^4$. Deleting its first pair gives
+$H_j L_j^3 GG R_j^6$. The odd multiplicity of $L_j$ supplies the new
+scanned 1, and the decoded left and right counters are 1 and 3.
+
+\subsection{Equal-weight binary appendants}
+
+Give $G$ code 0. For each state $i=0,\ldots,14$, use the ten consecutive codes beginning at $1+10i$ for $H_i,L_i,R_i,J_i$, then the color-0 triple and the color-1 triple, each in head, left, right order. Encode a letter of code $a$ by the 198-bit frame $\mathsf{fr}(a)=0^a1 0^{197-a}$. There are two frame positions in
+each 396-phase cycle. A real letter encountered in the first frame
+position must trigger its tag production. The second real letter must
+be deleted without producing tag letters. Extra frames are needed
+because the tag productions have different lengths, while the writer
+requires all appendants to have exactly the same weight.
+
+Introduce five padding words $P_s$, $0\le s\le4$, each consisting of
+two 198-bit frames. Set $N_s=1+23(4-s)$. In the second padding frame
+put ones in its last $\min(47,N_s)$ positions, and in the first put
+ones in its last $\max(0,N_s-47)$ positions. All other bits are zero.
+Consequently every padding 1 falls in one of the reserved columns
+$151,\ldots,197$ of its frame. Define a real output word $v_p$ at each
+phase $p=0,\ldots,395$ by
+\[
+ v_p=\begin{cases}\rho(p),&0\le p<151,\\
+                    \varepsilon,&151\le p<396.
+      \end{cases}
+\]
+Writing $\mathsf{fr}(v)$ for the concatenation of the real frames in $v$, the
+binary appendant is $A_p=\mathsf{fr}(v_p)P_{|v_p|}$. Even a phase with empty
+real output has a nonempty binary appendant.
+
+\begin{proposition}\label{prop:weighted-compiler}
+The fixed 396-phase queue simulates every finite run of the tag
+system. Every appendant ends in 1 and has weight 1233. The initial
+encoding can be chosen so that at least three 1's are present at
+every binary step.
+\end{proposition}
+\begin{proof}
+Treat each real frame as one token and each complete padding pair as
+one token. Project a token sequence to a tag word by erasing padding.
+Start at phase zero with projected queue $abv$. Consume the prefix
+through the second real frame, including any padding preceding or
+separating the two real frames. Each padding pair uses 396 bit
+deletions and preserves the phase. All ones encountered in the
+padding trigger appendants with empty projection. The frame of $a$
+starts at phase zero and triggers $\rho(a)$. The frame of $b$ starts
+at phase 198 and triggers empty projection. The phase then returns to
+zero. Throughout this finite scan, newly produced tokens go behind
+the untouched suffix. The projected queue is therefore $v\rho(a)$.
+This argument applies to arbitrary intervening padding, so the same
+invariant can be used for the next tag step.
+
+A word of length $d$ with $u$ ones weighs $d+9u$. For a production of
+length $s$, the binary appendant has length $198s+396$ and contains
+$s+N_s$ ones. Hence
+\[
+     (198s+396)+9\bigl(s+1+23(4-s)\bigr)=1233 .
+\]
+One additional real frame costs $198+9=207$, exactly the cost of
+turning 23 padding zeros into ones. Since $N_s\ge1$, the final bit
+of every appendant is 1. Append three copies of $P_4$ to the
+initial real frames. These tokens contribute exactly three ones
+and project to the empty word. Deleting a 0 preserves the population
+of ones, and deleting a 1 appends at least one 1. The lower bound
+therefore holds throughout the binary orbit. In particular, at least
+two 1-records survive any single deletion, as required for signal
+normalization.
+\end{proof}
+

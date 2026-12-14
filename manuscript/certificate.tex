@@ -1,0 +1,144 @@
+\section{Certifying the local reactions}
+\label{sec:certificate}
+
+A reaction specifies a time and two rows. Each row is given by a finite list of
+hexadecimal words and their starting positions, with digit \texttt{d} at
+every other position. Write $[w@a,\ldots]$ for the resulting infinite row,
+and write $\mathcal H$ for one grouped update. A typical record-passage
+identity is
+\[
+ \mathcal H^{65536}[\mathtt{f877e1}@0,\mathtt{11d11}@8]
+     =[\mathtt{f877e1}@0,\mathtt{11d11}@(-65527)] .
+\]
+The record retains all six digits. The packet has crossed it with a delay of
+one tick relative to free westward flight. The equation also asserts that
+every cell outside the two displayed output words has returned to the
+background. This last assertion is needed when another signal subsequently
+passes through the same region.
+
+\subsection{A finite test for an infinite-row identity}
+For a row $x$, write $x[a,b)$ for the word at the integer positions
+$a,\ldots,b-1$. Suppose $t$ is a power of two. Define $J_t$ on words of
+length $4t$ by computing the central $2t$ digits after $t$ grouped ticks.
+The following recursion computes it using ordered pairs of words, in the
+manner of Gosper's method of sharing repeated space--time
+computations~\cite{gosper}. For four digits,
+\[
+ J_1(abcd) = H(a,b,c)\,H(b,c,d),
+\]
+where $H$ denotes the grouped local rule and juxtaposition concatenates
+digits or words. For four words $A,B,C,D$ of length $2t$, set
+\[
+ U=J_t(AB),\qquad V=J_t(BC),\qquad W=J_t(CD).
+\]
+Then define
+\begin{equation}
+ J_{2t}(ABCD)=J_t(UV)\,J_t(VW).
+ \label{eq:cert-recursion}
+\end{equation}
+
+\begin{lemma}[Central interval]\label{lem:cert-interval}
+For every infinite row $x$, every $a\in\mathbb Z$ and every power of two $t$,
+\[
+ J_t\bigl(x[a,a+4t)\bigr)
+   =(\mathcal H^t x)[a+t,a+3t).
+\]
+\end{lemma}
+\begin{proof}
+At $t=1$, the two interior digits have the three neighbors shown above.
+For the induction step, the words $U,V,W$ come from windows beginning at
+$a,a+2t,a+4t$. By the induction hypothesis they are three consecutive
+$2t$-digit words of $\mathcal H^t x$, beginning at $a+t,a+3t,a+5t$.
+Applying the same hypothesis to $UV$ and $VW$ produces two adjacent
+intervals in $\mathcal H^{2t}x$. Their union is $[a+2t,a+6t)$, the interval
+claimed at time $2t$.
+\end{proof}
+
+\begin{lemma}[Two windows suffice]\label{lem:cert-whole}
+Let $x$ and $y$ equal \texttt{d} outside $[-t,t)$ and $[-2t,2t)$,
+respectively. To establish $\mathcal H^t x=y$, it suffices to check
+\[
+ J_t(x[-3t,t))=y[-2t,0),\qquad
+ J_t(x[-t,3t))=y[0,2t).
+\]
+\end{lemma}
+\begin{proof}
+Lemma~\ref{lem:cert-interval} proves agreement throughout $[-2t,2t)$.
+For an integer $j$ outside that interval, the backward light cone at time
+$t$ meets the initial row only in $[j-t,j+t]$, disjoint from $[-t,t)$.
+All its input digits therefore equal \texttt{d}. Since
+$H(\mathtt d,\mathtt d,\mathtt d)=\mathtt d$, its output agrees with $y_j$.
+\end{proof}
+
+The checker separately verifies both support bounds in this lemma. It
+represents each input window by a balanced binary tree and reuses repeated
+subtrees across different reactions. A certificate entry names other
+words by integer identifiers. For each claimed jump it checks
+either the two evaluations of $H$ at the leaves, or the five smaller jumps
+in~\eqref{eq:cert-recursion}, including the child pointers that specify
+their overlaps and their outputs. Soundness follows by induction on the
+height of the jump. In particular, the numerical identifier of a root alone
+proves nothing about its contents. For each of the two roots the checker
+also compares the represented input and output to the words obtained by
+reading the specified rows at the specified coordinates. Consequently a
+successful comparison proves the particular infinite-row equation in the
+reaction list.
+
+\subsection{Which reactions are checked}
+Appendix~\ref{app:manifest} specifies the input words, output words, offsets and timings used in the tests. Table~\ref{tab:cert-coverage} counts the resulting identities.
+Its two record types are $T_2$ and $T_{18}$. The three westward inputs at
+amplitude $n$ are the canonical train $B_n$, the uniform mask
+$\mathtt{1}^{4n}$, and the raw read mask
+$\mathtt{11d}\,\mathtt{1}^{4n-2}$. The writer parameters are its amplitude
+difference $\delta$, its letter, and its return amplitude $h$ on a successful
+write. Each admissible zero writer requires eight reactions, each admissible
+one writer six. For instance, the continuing zero writer permits
+$8\leq\delta\leq1230$, giving $1223\cdot8=9784$ instances.
+The terminal writer has $h=2$, letter one and $\delta=1231$.
+
+\begin{table}[tb]
+\centering\small
+\begin{tabular}{@{}lr@{}}
+\toprule
+Reaction family & Instances\\
+\midrule
+Westward passages, three forms, two records, $1\le n\le1250$ & 7,500\\
+Eastward passages, two records, $1\le n\le1250$ & 2,500\\
+Passive receiver, $5\le n<1241$ & 1,236\\
+Active receiver, overflow, and two destructive reads & 4\\
+Continuing zero writer, $8\le\delta\le1230$ & 9,784\\
+Continuing one writer, $8\le\delta\le1221$ & 7,284\\
+Terminal one writer & 6\\
+\midrule
+Total & 28,314\\
+\bottomrule
+\end{tabular}
+\caption{Finite reaction identities covered by the shared certificate. Each
+instance uses two overlapping input windows.}
+\label{tab:cert-coverage}
+\end{table}
+
+Three families have shorter proofs. Rigid flight follows directly from
+the local rule on the two signal representations. To check stationarity
+one slides a window of three digits across the specified word and its
+boundary with \texttt{d}, testing that $H$ returns its middle digit. For
+a variable run of \texttt{7}'s, inserting extra interior digits preserves
+this test because $H(7,7,7)=7$. For a subtractor of size
+$c\in\{3,4,5\}$, a direct finite check covers $c<n\le40$. At $n\ge40$,
+the proposed identity runs for at most 64 grouped ticks. Near the
+subtractor, its backward cones see only the common prefix of $B_n$ and
+$B_{40}$. More precisely, if the subtractor starts at zero and has length
+$L$, every output position $i<L+t$ sees no input at or beyond $L+2t$.
+The common prefix starts at $L+2$ and has length $8\cdot40-3=317$.
+For $i\ge L+t$, the backward cone misses the subtractor and the incoming
+train evolves by free flight. Its suffix after the first $8c$ digits
+agrees with $B_{n-c}$ at the translated coordinates. These two comparisons
+extend the identity to every required $n$.
+
+The shared certificate contains 1,301,192 nodes. The Lean theorem
+\texttt{BulkCases.bulk\_sound} proves that acceptance of the node data
+and of the listed roots implies all transport and writer hypotheses.
+Two uses of \texttt{native\_decide} discharge exactly those finite
+acceptance tests. This step trusts Lean's compiled evaluation. The code
+that generates candidate certificate entries can be replaced without
+altering the checker or its soundness theorem.

@@ -1,0 +1,81 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[letterpaper,textwidth=6.22in,textheight=8.65in,centering,headheight=14pt,headsep=18pt,footskip=29pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array,graphicx,fancyhdr,microtype}
+\usepackage[unicode,colorlinks,linkcolor=black,citecolor=black,urlcolor=black,
+ pdftitle={Weak Turing universality of elementary cellular automaton Rule 54},
+ pdfsubject={A cyclic tag system on fixed periodic backgrounds},
+ pdfkeywords={elementary cellular automata, Rule 54, weak universality, tag systems, Lean}]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\numberwithin{equation}{section}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\itshape Weak Turing universality of Rule 54}
+\fancyhead[R]{\small\thepage}
+\renewcommand{\headrulewidth}{0.25pt}
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[C]{\small\thepage}\renewcommand{\headrulewidth}{0pt}}
+\setcounter{topnumber}{2}
+\renewcommand{\topfraction}{.87}
+\renewcommand{\textfraction}{.08}
+\renewcommand{\floatpagefraction}{.8}
+\setlength{\emergencystretch}{1.6em}
+\raggedbottom
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\LARGE\bfseries Weak Turing universality of elementary\\[3pt] cellular automaton Rule 54\par}
+\end{center}
+\begin{abstract}
+We construct a simulation of arbitrary binary Turing machines by the synchronous elementary cellular automaton Rule~54. Every machine and input is encoded between the same two spatially periodic backgrounds. A packet traverses a finite queue of stationary records. Deleting the head changes the packet's amplitude, which determines whether each letter of a program word is written at the opposite end of the queue. An equal-weight encoding makes both outcomes restore the same read command. This mechanism executes a fixed cyclic tag system with 396 phases. We prove that each queue operation takes the entire cellular configuration to the next encoded configuration, and give an effective synchronized observer that recovers the simulated control state and tape. The construction gives weak Turing universality and preserves and reflects halting under this observation. A Lean~4 formalization accompanies the proof. Its finite part checks 28,314 collision identities using a shared certificate.
+\end{abstract}
+\begin{center}\small
+\textit{Keywords}\quad cellular automata, weak universality, Rule 54, cyclic tag systems, formal verification
+\end{center}
+
+\section{Introduction and main result}
+Can a row of identical binary cells maintain an unbounded queue, use its head bit to make a decision, and return to the same operation with all unread data intact? We use Wolfram's numbering convention for elementary cellular automata~\cite{wolfram1983}. Wolfram conjectured in 1985 that Rule~110 is universal and, in 1991, asked Matthew Cook to investigate a proof~\cite[p.~1115]{wolfram2002}. Cook's construction implements a cyclic tag system through collisions of moving structures on periodic backgrounds. Cook presented the result at a conference in Santa Fe in 1998~\cite{mcintosh2000}; an account appeared in \emph{A New Kind of Science} in 2002~\cite[Chapter~11, Section~8]{wolfram2002}, followed by Cook's detailed proof in 2004~\cite{cook2004} and a further exposition in 2009~\cite{cook2009}. Cyclic tag systems are described on page~95 of Wolfram's book~\cite{wolfram2002}. For Rule~54, Wolfram exhibited localized structures and explicitly raised the question of universality~\cite[pp.~696--697]{wolfram2002}. Subsequent work studied its particles, glider guns, and collisions implementing logical gates~\cite{martinez2006,martinez2014}. Redeker developed an algebraic description of several of its particle reactions~\cite{redeker}. Turning such reactions into a computing device requires control over every crossing and over the configuration in which the next operation begins.
+
+Our construction distinguishes \emph{the bit being read} from \emph{the bit to be written}. The left background supplies a periodic sequence of candidate records. A packet arriving from the right carries the deleted head bit in its amplitude. At each candidate a collision either retains the prescribed record or erases it. Both outcomes consume the same part of the program. This gives finite data an arbitrarily large supply of storage and instructions while keeping both backgrounds independent of the simulated machine. Rule~54 here updates all sites simultaneously. The staggered, reversible dynamics also called Rule~54 in statistical mechanics have a different update schedule~\cite{buca}.
+
+Let $F$ act on $\{0,1\}^{\mathbb Z}$ by
+\begin{equation}\label{eq:rule}
+       (Fx)_i=x_i\mathbin{\oplus}(x_{i-1}\lor x_{i+1}).
+\end{equation}
+In neighborhood order $111,110,\ldots,000$, its outputs form the binary word $00110110$, representing 54. The source model has finite control, a binary tape unbounded in both directions, blank symbol 0, and a partial transition function. Each defined transition writes a bit, moves the head one square left or right, and sets the control. A configuration records the control, the scanned symbol, and the two tape halves in order of increasing distance from the head. We use finite tape descriptions, allowing explicit blanks. Write $a\longrightarrow_M^k z$ if $k$ defined transitions of machine $M$ take $a$ to $z$.
+
+The term \emph{weak} refers to the allowed periodic backgrounds. Their finite descriptions are fixed once and for all. Only the finite region between them encodes $M$ and $a$, independently of how long the computation will run. At the Turing-machine level the observer consults the source transition table to select sampling times and decodes the reported configuration from the elementary cells (Section~\ref{sec:readout}). The physical content of the result is the equality of entire Rule~54 configurations at consecutive queue instructions (Proposition~\ref{prop:sweep}).
+
+\begin{theorem}[Weak Turing universality]\label{thm:main}
+There are two fixed spatially periodic binary rows $\lambda,\rho$ and an effective encoding $E$ with the following properties.
+\begin{enumerate}
+\item For every machine $M$ and starting configuration $a$, the row $E(M,a)$ agrees with $\lambda$ sufficiently far to the left and with $\rho$ sufficiently far to the right, in fixed spatial phases.
+\item There is a bounded, effective sampling procedure $S$ such that for every $k$ and $z$,
+\[
+ a\longrightarrow_M^k z
+ \quad\Longleftrightarrow\quad
+ \exists f,g,t\in\mathbb N\quad S(M,a,k;f,g)=(t,z).
+\]
+On success the configuration $z$ is decoded from elementary cells of $F^t E(M,a)$. The bounds $f,g$ control two finite searches.
+\item If $z_0=a,z_1,\ldots$ is an infinite computation, there is one strictly increasing sequence $t_0,t_1,\ldots$ along the orbit of $E(M,a)$ at which a uniform observer reads $z_0,z_1,\ldots$, in order. One may take $t_0=33{,}816{,}516$.
+\item $M$ halts from $a$ if and only if a bounded synchronized halting test on the simulation succeeds for some finite bound.
+\end{enumerate}
+\end{theorem}
+
+The halting assertion concerns this synchronized observation. It does not assert that the cellular automaton stops evolving or emits a locally recognizable halting signal; Section~\ref{sec:readout} specifies the observer's role.
+
+\input{words}
+\input{physical}
+\input{certificate}
+\input{geometry}
+\input{compiler}
+\input{readout}
+\input{closing}
+\appendix
+\input{appendix}
+\clearpage
+\input{interpreter}
+\input{references}
+\end{document}

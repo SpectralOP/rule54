@@ -1,0 +1,74 @@
+\section{Reading a computation from the orbit}\label{sec:readout}
+
+At a queue checkpoint both exposed bank words begin with the hexadecimal
+digit $\mathtt c$. Indeed, at the start of a new instruction the first debit is $1242-\alpha_b$, whether the first program bit $b$ is 0 or 1. In both cases the charge list starts with a charge-three subtractor. Its first digit is $\mathtt c$, as is that of the unused right receiver. Every interior slot begins with $\mathtt d$ or
+$\mathtt f$. The left cursor is the first slot with header $\mathtt c$
+in the order $0,-1,-2,\ldots$, and the right cursor is the first in the
+order $1,2,3,\ldots$. A finite search suffices. If $N$ is the initial
+binary queue length and $t$ is elapsed elementary time, the proved
+bound is $N+4+2{,}000{,}000t$ probes in each direction.
+
+For each interior slot $j$, read the three grouped digits at
+$jP$, $jP+5$, and $jP+10$. A record is present precisely when either of
+the first two digits is $\mathtt f$. Its value is one precisely when
+the third digit is $\mathtt7$. For example, a zero displaced five
+positions has word $\mathtt d^5\mathtt{f877e1}$ and gives the readings
+$(\mathtt d,\mathtt f,\mathtt1)$. Reading occupied slots in decreasing
+order gives the binary queue. In fact the same readings recover each
+record's displacement, since an occupied record is displaced exactly when the first
+digit is $\mathtt d$. Thus an observer initialized at the first
+checkpoint can reconstruct the data strip, compute its next itinerary
+from the strip and the current cyclic phase, and add the flight and
+collision times. Proposition~\ref{prop:sweep} proves that this procedure
+finds the next queue checkpoint on the elementary orbit. Induction
+synchronizes it for arbitrarily many queue operations.
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Let $M$ be the source machine and $a$ its initial configuration.
+Proposition~\ref{prop:weighted-compiler} gives a binary queue for the
+compiled input and a single cyclic program. Proposition~\ref{prop:sweep}
+implements each queue operation by a positive number of elementary
+updates on the same orbit from $E(M,a)$. At a simulated machine
+checkpoint, scan the queue in frames of $198$ bits. A one in a real
+symbol's column yields that symbol, while padding contributes none.
+On a tape word of the form~\eqref{eq:tag-tape}, the head letter gives the
+control state of the fixed interpreter $U$. Halving the left and right
+letter counts, rounding down, recovers the tape counters. The logical
+OR of their parities gives the scanned bit. Finally the encoding of an
+ordinary configuration on $U$'s tape has a computable inverse. Its
+control field gives the state and scanned bit, and a delimiter separates
+the two tape halves. These operations recover the full source
+configuration from the sampled cells.
+
+To request a particular source step $k$, one must also identify its
+interpreter boundary. The sampler $S(M,a,k;f,g)$ uses the finite bound
+$f$ to enumerate candidate lengths of $k$ successive interpreter runs
+and the auxiliary padding counts of their endpoints. For each candidate
+it computes one source transition from the previously decoded state,
+runs $U$ for the proposed length, and checks equality with the canonical
+encoding of that successor. At the next level, the bound $g$ limits a
+search for positive numbers of queue operations that realize the
+necessary $U$ steps, checking the frame encoding at phase zero.
+Each genuine finite trace supplies finite witnesses to both searches.
+Conversely, each successful search certifies actual transitions by
+determinism. The sampler discards the candidate final configuration and
+returns the time and the value decoded from $F^t E(M,a)$. Consequently
+it can return $(t,z)$ for some finite bounds exactly when the
+$k$-step source trace ends in $z$.
+
+For an infinite source run, extend each represented queue word by the
+positive simulation of the next transition. The resulting strictly
+increasing queue indices select strictly increasing elementary times
+on that one orbit. For halting, seek a synchronized $U$ checkpoint
+and test whether the transition on the physically read control state
+and scanned bit is undefined. Every successful test certifies a
+halted $U$ configuration, and a halted computation supplies a finite
+interpreter step count and search bound that find it. The interpreter
+preserves and reflects source halting. Searching both parameters up to
+a single bound therefore gives a positive observation for some finite
+bound exactly when $M$ halts on $a$.
+\end{proof}
+
+\paragraph{Scope of the halting observation.}
+The sampling procedure is an external effective computation: it follows the abstract queue and interpreter and consults the source transition table to identify synchronized checkpoints. The reported configuration and the undefined interpreter instruction are then read from the sampled cells. Thus the halting equivalence is relative to that synchronization procedure. We have not established that a fixed local pattern, detectable without reconstructing this schedule, occurs on the Rule~54 orbit if and only if the source machine halts. Such a reachability-style halting theorem would strengthen the result and remains a direction for further research.
+

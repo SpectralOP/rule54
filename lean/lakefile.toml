@@ -1,0 +1,17 @@
+name = "rule54"
+version = "0.1.0"
+moreLeanArgs = ["-s", "262144", "-j1"]
+defaultTargets = ["Rule54Lean"]
+
+[[lean_lib]]
+name = "Rule54Lean"
+
+[[lean_exe]]
+name = "bulkReplay"
+root = "BulkReplay"
+
+[[lean_lib]]
+name = "Rule54Data"
+
+[[lean_lib]]
+name = "Rule54Native"

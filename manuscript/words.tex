@@ -1,0 +1,63 @@
+\section{Words, motion, and initial configurations}\label{sec:words}
+
+\subsection{Four cells at a time}
+Group a row into hexadecimal digits by setting
+\[
+ [x]_j=8x_{4j}+4x_{4j+1}+2x_{4j+2}+x_{4j+3}.
+\]
+This is a bijection on full rows, including at negative coordinates. Four elementary steps give a radius-one rule $H$ on these digits. For $u=256a+16b+c$ define
+\[
+ \phi(u)=(u\mathbin{\gg}1)\mathbin{\oplus}\big((u\mathbin{\gg}2)\mathbin{\mathrm{OR}}u\big),
+ \qquad H(a,b,c)=\phi^4(u)\bmod 16 .
+\]
+Here the operations are bitwise and $\phi^4$ means four compositions. Each application computes one elementary step on the interior of the available bits, aligning each output with the rightmost bit of its three-bit neighborhood. After four applications the low four bits give the four central outputs of the original twelve. Thus, writing $\mathcal H$ for the global digit update,
+\begin{equation}\label{eq:group}
+ [F^{4t}x]=\mathcal H^t[x]\qquad(t\ge0).
+\end{equation}
+A grouped tick is exactly four elementary updates. Spatial coordinates below are in digits unless described as elementary cells.
+
+The uniform digit $\mathtt d$ (binary $1101$) returns to itself after a grouped tick. We call it the ether. To put a signal on it, take a finitely supported bit sequence $m_j$ and use either of two representations,
+\[
+ W(b)=\begin{cases}\mathtt1&b=1,\\\mathtt d&b=0,\end{cases}
+ \qquad e(a,b)=13\mathbin{\oplus}(8a)\mathbin{\oplus} b .
+\]
+Direct substitution, for all eight or all sixteen choices of the bits respectively, gives
+\[
+ H(W(a),W(b),W(c))=W(c),\qquad
+ H(e(a,b),e(b,c),e(c,d))=e(a,b).
+\]
+Consequently $W(m_j)$ travels one digit west at every tick and $e(m_{j-1},m_j)$ travels one digit east. For a finite word $u$ on $\{\mathtt1,\mathtt d\}$, let $\operatorname{east}(u)$ be the latter representation of its mask, including the trailing digit obtained by appending a zero mask bit. At the leading end the preceding bit is also zero.
+
+\subsection{Signals and stations}
+A word printed in typewriter face is a literal string of hexadecimal digits. Exponents repeat a digit or word, and juxtaposition concatenates. The essential moving and stationary words are as follows, with $q=1241$.
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Word & Digit string or definition & Use\\
+\midrule
+$B_n$ & $n$ copies of $\mathtt{11d11}$ joined by $\mathtt{ddd}$ & Westbound train\\
+$E_n$ & $\operatorname{east}(B_n)$ & Eastbound train\\
+$T_k$ & $\mathtt{f8}\,\mathtt7^k\,\mathtt{e1}$ & Record ($k=2,18$)\\
+$V_q$ & $\mathtt{c38771df}\,\mathtt7^{2q-9}$ & Unused right receiver\\
+$Y$ & $\mathtt{11ddd11d}\,\mathtt1^{4q-6}$ & Westbound read command\\
+\bottomrule
+\end{tabular}
+\end{center}
+For example $B_1=\mathtt{11d11}$ and $E_2=\mathtt{c45c45ddc45c45}$. Section~\ref{sec:certificate} verifies which words remain still and which travel, including the transitions at their edges. Figure~\ref{fig:sub} shows a single subtraction both in elementary cells and on the grouped background.
+\begin{figure}[tb]
+\centering
+\includegraphics[width=.98\linewidth]{fig_collision.pdf}
+\caption{A charge-three subtractor consumes three units of a westbound packet. (a) Elementary Rule~54 cells, with black denoting 1 and time increasing downward. (b) The same orbit sampled every four steps. A block is black when its digit differs from $\mathtt d$. Initially the subtractor occupies elementary cells 0--47 and $B_4$ begins at cell 56. At time 128 the subtractor is gone and $B_1$ begins at cell 24.}
+\label{fig:sub}
+\end{figure}
+
+\subsection{Placing the finite input between periodic banks}\label{sec:layout}
+Let $c_0,\ldots,c_{C-1}$ be the station list for one complete program cycle, in the order a westbound train will encounter it. Sections~\ref{sec:writer} and~\ref{sec:compiler} construct this nonempty finite list. Let $u=b_1\cdots b_N$ be the binary queue encoding $M$ and $a$, with $b_1$ at its head. Choose the fixed spacing $P=2^{24}$. At digit $jP$ place the following word, always written from left to right,
+\[
+ \begin{cases}
+ c_{(-j)\bmod C}, & j\le0,\\
+ T_{2+16b_{N-j+1}}, & 1\le j\le N,\\
+ V_q, & j\ge N+1.
+ \end{cases}
+\]
+Every other digit is $\mathtt d$, except for a single $E_2$ starting at $(N+1)P-P/2$. Ungrouping this row gives $E(M,a)$. Extending the left bank's repeating list across all slots defines $\lambda$. Repeating the right receiver at every slot defines $\rho$. In both definitions we ungroup to obtain binary rows. Their elementary spatial periods include $4PC$ and $4P$, respectively. For the program below $C=56{,}897{,}671$ and hence $4PC=3{,}818{,}338{,}065{,}055{,}744$. These are periods in the chosen layout. The actual row agrees with $\lambda$ at every elementary cell $i\le3$ and with $\rho$ at every $i\ge4(N+1)P$. This proves part~1 of Theorem~\ref{thm:main} and fixes the phases of both tails.

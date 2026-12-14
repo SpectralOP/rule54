@@ -1,0 +1,34 @@
+\section{Discussion and reproducibility}
+
+The periodic backgrounds play different roles. The western bank supplies an inexhaustible repetition of one finite program. The eastern bank supplies identical receivers that reverse, reset, or relay the returning packet. The finite input selects the machine and its starting tape. These are the same boundary resources, in the sense of weak universality, as ultimately periodic initial configurations in Cook's Rule~110 construction~\cite{cook2004,cook2009}. The observable established here is a synchronized reading of the simulated state and tape. Whether a finite perturbation of the uniform blank suffices for elementary Rule~54 remains a separate question.
+
+\paragraph{Efficiency.}
+The construction establishes computability, with substantial overhead. In the frame compiler of Section~\ref{sec:compiler}, a padding token $P_s$ has 396 bits and $N_s=1+23(4-s)$ ones. Its ones occur only at neutral phases, so processing the token appends $N_s$ copies of $P_0$ and returns to the same cyclic phase. In particular, processing one $P_0$ consumes 396 binary queue operations and appends 93 new $P_0$ tokens. Starting with one such token, its descendants therefore number $93^g$ after $g$ complete generations; processing the first $g$ generations requires $396\sum_{j=0}^{g-1}93^j=396(93^g-1)/92$ binary queue operations just for this lineage. Other queued tokens can add work between these operations. Each queue operation also requires positive elementary Rule~54 time. This gives exponential padding growth in the number of completed padding generations. A padding generation is not a simulated Turing-machine step: the intervening real frames and queue order determine how many generations are processed before any requested source checkpoint. We claim neither a polynomial-time simulation nor a bound of the form $93^k$ per $k$ source steps; no such bound is proved here.
+
+\paragraph{Verification materials.}
+The accompanying archive includes the Lean~4.23.0 project, both collision-certificate files, their generators, the sources for the figures, and an audit of the theorem dependencies. Table~\ref{tab:proof-map} gives entry points for checking each part of the argument. From the unpacked formalization directory, run
+\begin{center}\small\ttfamily python3 tools/verify.py --jobs 2\end{center}
+using the pinned toolchain. This builds the mathematical development, evaluates the two finite checks, compiles the final theorems, and prints their axioms. The entry point for the equivalence in Theorem~\ref{thm:main} is \texttt{simulation\_iff} in \texttt{Rule54WeakUniversality.lean}.
+
+\begin{table}[htb]\centering\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+Part of the proof & Principal Lean declarations\\
+\midrule
+Elementary dynamics and coordinates & \texttt{Rule54.ticks\_group}, \texttt{Rule54.steps\_ungroup}\\
+Finite reaction identities & \texttt{BulkCases.bulk\_sound}, \texttt{NativeReplay.all\_collisions}\\
+Geometric composition & \texttt{Route.physicalSweep}, \texttt{Checkpoint.sample\_exact}\\
+Fixed machine and source decoding & \texttt{U15Universal.sim}, \texttt{U15Read.read\_compile}\\
+Boundary observation & \texttt{Checkpoint.watch\_exact}\\
+Closed orbit and halting theorems & \texttt{infinite\_run}, \texttt{halting\_observation}\\
+Common periodic backgrounds & \texttt{UniversalCheckpoint.common\_tails}\\
+\bottomrule
+\end{tabular}
+\caption{Entry points in the formal supplement. Short module names use their namespaces within the project.}
+\label{tab:proof-map}
+\end{table}
+
+The final theorems use propositional extensionality, classical choice, quotient soundness, and Lean's native-evaluation trust mechanism (\texttt{Lean.ofReduceBool} and \texttt{Lean.trustCompiler}). Native evaluation verifies the two acceptance predicates on the concrete collision data. The proof that those predicates imply the required equalities of infinite rows is checked as an ordinary Lean proof. The witness generator is independent of that implication. The supplementary instructions also give a separate check of the station count $C$ and the commands for regenerating the certificate bytes.
+
+\paragraph{Preparation.}
+An AI assistant was used to develop the formalization and prepare the manuscript.

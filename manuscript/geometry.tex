@@ -1,0 +1,116 @@
+\section{One orbit for all queue operations}\label{sec:geometry}
+
+The bank of unused stations and the sequence of unused receivers extend to
+infinity in opposite directions. To pass from a finite sequence of
+collisions to a statement about this initial condition, we keep the positions
+of both banks in the invariant. Number the slots by $j\in\mathbb Z$, with
+origin $jP$ in grouped coordinates. A checkpoint has two cursors $L<R$ and a
+finite ordered list of marked slots. At $j\le L$ the original station
+$c_{(-j)\bmod C}$ is present. At $j\ge R$ the original receiver $V_q$
+is present. The open interval of slots $(L,R)$ is empty apart from the
+listed records. Each record has its specified bit and anchor
+$jP+\epsilon$, with $\epsilon\in\{0,5\}$. Reading in decreasing order of
+slot gives the queue word. Every marked slot satisfies $L<j<R-1$.
+The unique moving word is $Y$, anchored at
+$(R-1)P+19-65\,536$. Thus the rightmost spent receiver provides both a
+known departure point and an empty slot between the unused receivers and
+the queue.
+
+\begin{lemma}[Insertion of an isolated collision]\label{lem:transplant}
+Each collision used in Proposition~\ref{prop:physical-pop} has its
+specified whole-row effect when the moving word reaches its prescribed
+entrance on the occupied grid.
+\end{lemma}
+
+\begin{proof}
+Remove the moving word for a moment. Every stationary word has width at
+most $4096$ including its displacement within its slot and is fixed by
+$\mathcal H$ in the uniform background. Since $\mathcal H$ has grouped
+radius one, the stationary grid is fixed as well. Indeed, the
+neighbourhood of every cell meets material from at most one slot.
+
+For a collision at slot $j$, let
+$I=[jP-40\,010,jP+40\,010]$. Both the stationary word and the incoming
+word lie in $I$ at the specified entrance. Write $t$ for the fixture's
+duration, so $t\le 131\,072$, and $I^{+a}$ for $I$ enlarged by $a$ sites
+at each end. On $I^{+t}$, the result at time $t$ depends only on the input
+in $I^{+2t}$. The latter interval has radius at most
+$40\,010+2(131\,072)=302\,154$. It meets no other occupied slot because
+$P=2^{24}$. On that interval the initial row agrees with the isolated
+collision. Outside $I^{+t}$ the incoming word can have had no effect,
+so the actual row agrees with the stationary grid there. These two
+equalities specify the entire output, including the material in both
+infinite tails.
+\end{proof}
+
+Between two collisions the moving word must also reach the next
+entrance in its required phase. The output and input words at successive
+ports coincide as finite words, including the read and erasure replies
+before they reach a surviving record. Each such word translates by one
+grouped cell per tick in its direction of travel. All entrance and exit
+supports lie within $200\,000$ grouped cells of their respective slot
+origins, so the origin spacing fixes the direction of travel between
+distinct slots. At an endpoint with a retained station, the port
+inequalities leave the packet and station separated. For example, a
+canonical westbound bundle leaves a retained record $T$ at anchor
+$|T|+3-65\,536$ relative to the record. Even the longest such bundle
+has width below $10\,000$. The same bundle enters the next retained
+record from the east at $|T|+2$ relative to that record. Throughout
+the intervening flight the moving word therefore has only background
+in its immediate neighbourhood, except for the material belonging to
+the word itself. The endpoint inequalities are needed only where
+material is present. An outgoing train can extend across a station
+that the last collision erased.
+
+\begin{proposition}[Sweep induction]\label{prop:sweep}
+For every compiled seed word $u$, the encoded elementary row has computable,
+strictly increasing checkpoint times $\tau_n$. At $\tau_n$ its entire
+grouped description is a checkpoint as above, with logical queue equal
+to the queue after $n$ programmed pops and with the appropriate phase of
+the fixed station period. More explicitly, if $X_n$ is the infinite grouped row constructed from the two cursors, the record list and the command at that checkpoint, then
+\[
+ [F^{\tau_n}E(M,a)]=X_n,\qquad
+ \mathcal H^{(\tau_{n+1}-\tau_n)/4}X_n=X_{n+1}.
+\]
+Both equalities hold at every digit coordinate.
+\end{proposition}
+
+\begin{proof}
+Let $N=|u|$ be the number of seed records. Initially the bank ends at slot
+zero, the records occupy slots $1,\ldots,N$, and the first receiver
+occupies slot $N+1$. The initial $E_2$ is anchored half a pitch west of
+this receiver. It travels $P/2-15$ grouped cells to the active entrance.
+After $65\,536$ more ticks that receiver has disappeared, leaving the
+prescribed $Y$. Thus $\tau_0=4(P/2-15+65\,536)=33\,816\,516$ in
+elementary time. The cursors are $L=0$ and $R=N+2$.
+
+At a checkpoint the first westward journey encounters the head and the
+remaining marked slots in their listed order. The next occupied slots
+are the unused stations, consecutively, beginning at $L$. A subtractor
+that is used up leaves an empty slot. When the writer reverses direction,
+it first revisits the candidate, which its reply either erases or retains.
+Only older records lie between the candidate and the first receiver,
+and the reply meets them in increasing order. A passive return
+again meets the surviving records in decreasing order. During an
+overflow the receivers are consecutive and the right cursor advances at
+each erasure. These observations apply after each individual collision
+because Lemma~\ref{lem:transplant} preserves every other slot. They
+justify the empty interiors needed by all the intervening flights.
+
+Proposition~\ref{prop:physical-pop} now gives the new record list,
+including the bit and displacement of each appended mark. In consuming
+the assigned batch the left cursor advances through the fixed period
+in the order of the program. The final receiver disappears and emits
+the checkpoint $Y$ with the stated offset. All marks are strictly west
+of this last spent receiver. This proves the invariant at the next
+checkpoint.
+
+For consecutive events, let $a$ be the preceding departure anchor, $b$
+the next entrance anchor in absolute grouped coordinates, and $t$ the
+duration of that next collision. Its contribution to elapsed elementary
+time is $4(|b-a|+t)$. Each step uses finitely many explicitly determined
+events and includes a head collision of positive duration. Adding
+these times gives the required computable, strictly increasing sequence.
+At every induction step the starting row is the actual output of the
+preceding step, which proves the assertion for one elementary orbit.
+\end{proof}

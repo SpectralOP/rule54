@@ -1,0 +1,21 @@
+\section{Transition table of the fixed interpreter}\label{app:u15}
+Table~\ref{tab:u15} gives the binary machine $U$ that determines the station period. It is Table~16 of Neary and Woods~\cite{nearywoods}, with state indices decreased by one and symbols $c,b$ represented by $0,1$. The initial control is 0. An entry $wDj$ writes $w$, moves in direction $D$, and enters state $j$. The asterisk is the unique undefined instruction. Thus the halting observer in Section~\ref{sec:readout} tests for state 9 scanning a 1 after synchronization.
+
+\begin{table}[h]\centering\small
+\begin{tabular}{@{}ccc@{\hspace{2.3em}}ccc@{}}
+\toprule
+State & Read 0 & Read 1 & State & Read 0 & Read 1\\
+\midrule
+0 & $0\mathrm{R}1$ & $1\mathrm{R}0$ & 8 & $0\mathrm{R}0$ & $1\mathrm{L}9$\\
+1 & $1\mathrm{R}2$ & $1\mathrm{R}0$ & 9 & $1\mathrm{L}10$ & $\ast$\\
+2 & $0\mathrm{L}6$ & $0\mathrm{L}4$ & 10 & $0\mathrm{R}11$ & $1\mathrm{R}13$\\
+3 & $0\mathrm{L}5$ & $1\mathrm{L}4$ & 11 & $0\mathrm{R}12$ & $1\mathrm{R}11$\\
+4 & $1\mathrm{R}0$ & $1\mathrm{L}3$ & 12 & $0\mathrm{L}1$ & $1\mathrm{R}11$\\
+5 & $1\mathrm{L}3$ & $1\mathrm{L}3$ & 13 & $0\mathrm{L}2$ & $0\mathrm{R}14$\\
+6 & $0\mathrm{L}7$ & $1\mathrm{L}6$ & 14 & $0\mathrm{R}13$ & $1\mathrm{R}13$\\
+7 & $1\mathrm{L}8$ & $1\mathrm{L}6$ &  &  & \\
+\bottomrule
+\end{tabular}
+\caption{The 15-state interpreter in the numbering used by the tag compiler.}
+\label{tab:u15}
+\end{table}

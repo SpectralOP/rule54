@@ -1,5 +1,7 @@
 # Weak Turing universality of elementary cellular automaton Rule 54
 
+[Browse the Lean proof](lean/) · [Editable manuscript and figures](manuscript/) · [Ancillary checks](ancillary/)
+
 [Read the paper (PDF)](Rule_54_Weak_Universality_Paper.pdf) · [Download the manuscript and full proof (ZIP)](Rule_54_Manuscript_and_Proof.zip) · [Download the Lean project (ZIP)](rule54_lean_formalization.zip) · [Verification log](verification-log.txt)
 
 This manuscript presents a proof that synchronous elementary cellular automaton Rule 54 can simulate any binary Turing machine when the machine and its input are encoded between two fixed periodic backgrounds.
@@ -10,17 +12,25 @@ The central construction is a queue of stationary records. Deleting the head cha
 
 ## Files and verification
 
-The complete manuscript-and-proof ZIP contains editable LaTeX, figures and their Python sources, the Lean source archive, certificates, ancillary period checks, and a verification log. Extract it and open `Rule54/README.md` for the full reproduction instructions.
+The source is available directly in this repository:
+
+- [`lean/`](lean/) contains the complete Lean project, its pinned toolchain, verification scripts, certificate generators, and both collision-certificate files.
+- [`manuscript/`](manuscript/) contains the editable LaTeX and figures, including the Python figure sources.
+- [`ancillary/`](ancillary/) contains the separate period-count checks.
+
+These files match the contents of the published archives byte for byte. The existing ZIP downloads remain available. Publishing the unpacked source does not change the proof or its trust assumptions.
 
 The supplied verification log records a source rebuild with **Lean 4.23.0** and byte-for-byte regeneration of the certificates for all **28,314 collision identities**. This repository publishes those supplied artifacts; uploading them does not constitute a new independent verification run.
 
-To verify the standalone Lean project on 64-bit Linux, install the pinned Lean toolchain with `lean`, `lake`, and `leanc` on your executable search path, plus Python 3:
+To verify a cloned checkout on 64-bit Linux, install the pinned Lean toolchain with `lean`, `lake`, and `leanc` on your executable search path, plus Python 3:
 
 ```sh
-unzip rule54_lean_formalization.zip
-cd rule54_lean_formalization
+git clone https://github.com/SpectralOP/rule54.git
+cd rule54/lean
 python3 tools/verify.py --jobs 2
 ```
+
+The project instructions are in [`lean/README.md`](lean/README.md). The same verification commands work after unpacking the standalone Lean ZIP and entering its project directory.
 
 To regenerate the collision data with a C++17 compiler and compare it byte for byte:
 
@@ -30,7 +40,7 @@ cmp BulkData/nodes.txt regenerated/nodes.txt
 cmp BulkData/roots.txt regenerated/roots.txt
 ```
 
-The proof entry point is `Rule54WeakUniversality.lean`. The manuscript describes the observer that recovers the simulated state and tape, and the two `native_decide` checks that rely on Lean's native compiler. The ancillary period-count check is separate from the universality theorem.
+The proof entry point is [`lean/Rule54WeakUniversality.lean`](lean/Rule54WeakUniversality.lean). The manuscript describes the observer that recovers the simulated state and tape, and the two `native_decide` checks that rely on Lean's native compiler. The ancillary period-count check is separate from the universality theorem.
 
 SHA-256 of the unmodified Lean archive:
 

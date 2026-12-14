@@ -1,0 +1,97 @@
+\section{Literal reaction specifications}\label{app:manifest}
+
+The following formulas specify the finite checks used in
+Section~\ref{sec:writer}. All positions and times are grouped units.
+The notation $X\xrightarrow{t}X'$ means $\mathcal H^tX=X'$ on the entire
+integer line. Brackets list the starting positions of words against the
+uniform digit $\mathtt d$. Each displayed reaction uses the origin of its own station. A translation places it at the required slot on the grid.
+
+\paragraph{Words.}
+Let $B_n$ consist of $n$ copies of $\mathtt{11d11}$, separated by
+$\mathtt{ddd}$. For a finite mask $u$ over $\{\mathtt d,\mathtt1\}$,
+let $a_i$ be the indicator of its $i$th digit being $\mathtt1$, indexed
+from zero and extended by zeros. Write $e(u)$ for the word of length
+$|u|+1$ whose digit at $i$ is $13\mathbin{\oplus}(8a_{i-1})\mathbin{\oplus}a_i$,
+where $\oplus$ is bitwise exclusive or. Set $E_n=e(B_n)$ and
+$R_n=\mathtt{11d}\,\mathtt1^{4n-2}$. With $q=1241$, the records, receiver
+and destructive command are
+\[
+ T_k=\mathtt{f8}\,\mathtt7^k\,\mathtt{e1},\qquad
+ V_q=\mathtt{c38771df}\,\mathtt7^{2q-9},\qquad
+ Y=\mathtt{11ddd11d}\,\mathtt1^{4q-6}.
+\]
+Powers of hexadecimal digits denote repetitions.
+
+\paragraph{Transport.}
+Set $t_0=65536$, $a_k=|T_k|+2$, $p_n=-8n-12$ and $z_n=1-8n$.
+For $k\in\{2,18\}$ and $1\le n\le1250$, the passage rules are
+\begin{align*}
+ [T_k@0,U@a_k]&\xrightarrow{t_0}[T_k@0,B_n@(a_k+1-t_0)],
+       &&U\in\{B_n,\mathtt1^{4n},R_n\},\\
+ [T_k@0,E_n@p_n]&\xrightarrow{t_0}[T_k@0,E_n@(p_n+t_0-1)].
+\end{align*}
+The receiver and head reactions are
+\begin{align*}
+ [V_q@0,E_m@z_m]&\xrightarrow{t_0}
+       [\mathtt1^{4(q-m)}@(23+4m-t_0)] &&(5\le m<q),\\
+ [V_q@0,E_2@(-15)]&\xrightarrow{t_0}[Y@(19-t_0)],\\
+ [V_q@0,E_m@z_m]&\xrightarrow{t_0}[E_2@(z_m+t_0)] &&(m=q+2),\\
+ [T_k@0,Y@a_k]&\xrightarrow{t_0}[R_{q+k/2}@(a_k+1-t_0)]
+       &&(k=2,18).
+\end{align*}
+For a subtractor $S_c$ of charge $c\in\{3,4,5\}$ as given in
+Section~\ref{sec:writer}, let $a=|S_c|+2$. Use $t_c=32$ for $c=3,4$
+and $t_c=64$ for $c=5$. Its equation for $c<n\le1250$ is
+\[
+ [S_c@0,B_n@a]\xrightarrow{t_c}[B_{n-c}@(a+8c-t_c)].
+\]
+
+\paragraph{Conditional writer.}
+Let $b\in\{0,1\}$, $s=h+\delta$, $A=16s+64$ and let $t$ be the least
+power of two at least $4A$. Continuing stages have $h=6$,
+$8\le\delta$, and $\delta+\kappa(b)\le1231$. The terminal stage has
+$(h,b,\delta)=(2,1,1231)$. Write $D_b=T_{2+16b}$ and
+$Q_h=e(\mathtt1^{4h})$. The word $C_b$ is the terminal, $L_b,H_b$ are
+its possible westbound inputs, and $P_b,N_b$ are the raw eastbound words
+respectively produced by its lower-amplitude branch and by the ensuing
+candidate erasure. Their definitions are
+\[
+\begin{array}{c|ll}
+          & b=0 & b=1\\ \hline
+ C_b & \mathtt f\,\mathtt7^{2s-2}\,\mathtt{e1c7ef}
+     & \mathtt c\,\mathtt7^{2s-9}\,\mathtt{c7e1f70e1}\\
+ L_b & \mathtt1 & B_4\\
+ H_b & \mathtt1\,\mathtt d^6 B_\delta & B_{4+\delta}\\
+ P_b & e(\mathtt1^{4s-2}\,\mathtt d^8\,\mathtt{1d1})
+     & e(\mathtt1^{4s-2}\,\mathtt{ddd11})\\
+ N_b & e(\mathtt1^{4s-10}\,\mathtt d^3\,\mathtt1^{12}\,\mathtt{d11})
+     & e(\mathtt1^{4s+38}\,\mathtt{d11}).
+\end{array}
+\]
+Only the zero candidate has a prefix to consume. Its two possible arrivals
+give the following rule, first for $(n,Z)=(1,L_0)$ and then for
+$(n,Z)=(1+\delta,H_0)$.
+\[
+ [\mathtt{c7ee1}\,D_0@0,B_n@A]
+ \xrightarrow{t}[D_0@5,Z@(A-t+3)].
+\]
+For a one candidate the ordinary westward passage rule applies. For either
+letter let $(u_b,v_b,w_b,z_b')$ be $(-2,-2,0,2)$ if $b=0$ and
+$(-34,-37,-39,-37)$ if $b=1$. The terminal encounter, the return to the candidate and the
+normalization at the first older record obey the following equations.
+\begin{align*}
+ [C_b@0,L_b@A]&\xrightarrow{t}[P_b@(t-A+u_b)],\\
+ [C_b@0,H_b@A]&\xrightarrow{t}[Q_h@(t-A+v_b)],\\
+ [D_b@0,P_b@(-A)]&\xrightarrow{t}[N_b@(t-A+w_b)],\\
+ [D_b@0,Q_h@(-A)]&\xrightarrow{t}[D_b@0,E_h@(t-A-4h+2)],\\
+ [T_k@0,N_b@(-A)]&\xrightarrow{t}
+   [T_k@0,E_{s+\kappa(b)}@(t-A-4s+z_b')]\qquad(k=2,18).
+\end{align*}
+In the two candidate equations the origin is the candidate's current
+position, including the displacement of five digits when the zero precursor
+has been consumed. The final equation has two instances. Thus the list has
+eight equations for $b=0$ and six for $b=1$. Stationarity of $C_b$ and
+of each unused receiver, record, zero precursor and subtractor is a separate
+one-tick identity. The exact machine-readable definitions are
+\texttt{Rule54Lean/Manifest.lean}, especially \texttt{writer},
+\texttt{TransportValid} and \texttt{WritersValid}.
