@@ -1,0 +1,140 @@
+name: Publish browsable source files
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publish-browsable-sources
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Check out the published archives
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Unpack sources and verify every byte against the archives
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path, PurePosixPath
+          import hashlib
+          import io
+          import json
+          import zipfile
+          
+          root = Path.cwd()
+          lean_zip = root / 'rule54_lean_formalization.zip'
+          bundle_zip = root / 'Rule_54_Manuscript_and_Proof.zip'
+          assert hashlib.sha256(lean_zip.read_bytes()).hexdigest() == 'fd9f9788f83e44eed7aeaeeb96def5b605c2b98e2eba6e641b4618cd1fea3ef4'
+          assert hashlib.sha256(bundle_zip.read_bytes()).hexdigest() == 'a21d42c4aeb538123dd032788f7e51c11704cced91053d61062ce3f56387adec'
+          
+          expected = {}
+          
+          def publish(path, content):
+              relative = PurePosixPath(path)
+              assert not relative.is_absolute() and '..' not in relative.parts
+              destination = root.joinpath(*relative.parts)
+              assert destination.resolve().is_relative_to(root.resolve())
+              if destination.exists():
+                  assert destination.read_bytes() == content, f'Existing source differs: {path}'
+              else:
+                  destination.parent.mkdir(parents=True, exist_ok=True)
+                  destination.write_bytes(content)
+              expected[path] = hashlib.sha256(content).hexdigest()
+          
+          with zipfile.ZipFile(lean_zip) as archive:
+              entries = [info for info in archive.infolist() if not info.is_dir()]
+              assert len(entries) == 110
+              for info in entries:
+                  assert info.filename.startswith('rule54_lean_formalization/')
+                  relative = info.filename.removeprefix('rule54_lean_formalization/')
+                  publish('lean/' + relative, archive.read(info))
+          
+          with zipfile.ZipFile(bundle_zip) as archive:
+              assert archive.read('Rule54/Proof/rule54_lean_formalization.zip') == lean_zip.read_bytes()
+              assert archive.read('Rule54/Rule_54_Weak_Universality_Paper.pdf') == (root / 'Rule_54_Weak_Universality_Paper.pdf').read_bytes()
+              for info in archive.infolist():
+                  if info.is_dir():
+                      continue
+                  for old, new in [('Rule54/Manuscript/', 'manuscript/'), ('Rule54/Ancillary/', 'ancillary/')]:
+                      if info.filename.startswith(old):
+                          publish(new + info.filename.removeprefix(old), archive.read(info))
+          
+          readme_path = root / 'README.md'
+          before = readme_path.read_text(encoding='utf-8')
+          after = before
+          navigation = '[Browse the Lean proof](lean/) · [Editable manuscript and figures](manuscript/) · [Ancillary checks](ancillary/)'
+          if navigation not in after:
+              first_heading = '# Weak Turing universality of elementary cellular automaton Rule 54\n\n'
+              assert after.startswith(first_heading)
+              after = after.replace(first_heading, first_heading + navigation + '\n\n', 1)
+          
+          old_description = 'The complete manuscript-and-proof ZIP contains editable LaTeX, figures and their Python sources, the Lean source archive, certificates, ancillary period checks, and a verification log. Extract it and open `Rule54/README.md` for the full reproduction instructions.'
+          new_description = '''The source is available directly in this repository:
+          
+          - [`lean/`](lean/) contains the complete Lean project, its pinned toolchain, verification scripts, certificate generators, and both collision-certificate files.
+          - [`manuscript/`](manuscript/) contains the editable LaTeX and figures, including the Python figure sources.
+          - [`ancillary/`](ancillary/) contains the separate period-count checks.
+          
+          These files match the contents of the published archives byte for byte. The existing ZIP downloads remain available. Publishing the unpacked source does not change the proof or its trust assumptions.'''
+          if old_description in after:
+              after = after.replace(old_description, new_description, 1)
+          else:
+              assert new_description in after
+          
+          old_command = '''To verify the standalone Lean project on 64-bit Linux, install the pinned Lean toolchain with `lean`, `lake`, and `leanc` on your executable search path, plus Python 3:
+          
+          ```sh
+          unzip rule54_lean_formalization.zip
+          cd rule54_lean_formalization
+          python3 tools/verify.py --jobs 2
+          ```'''
+          new_command = '''To verify a cloned checkout on 64-bit Linux, install the pinned Lean toolchain with `lean`, `lake`, and `leanc` on your executable search path, plus Python 3:
+          
+          ```sh
+          git clone https://github.com/SpectralOP/rule54.git
+          cd rule54/lean
+          python3 tools/verify.py --jobs 2
+          ```
+          
+          The project instructions are in [`lean/README.md`](lean/README.md). The same verification commands work after unpacking the standalone Lean ZIP and entering its project directory.'''
+          if old_command in after:
+              after = after.replace(old_command, new_command, 1)
+          else:
+              assert new_command in after
+          
+          old_entry = 'The proof entry point is `Rule54WeakUniversality.lean`.'
+          new_entry = 'The proof entry point is [`lean/Rule54WeakUniversality.lean`](lean/Rule54WeakUniversality.lean).'
+          if old_entry in after:
+              after = after.replace(old_entry, new_entry, 1)
+          else:
+              assert new_entry in after
+          
+          if after != before:
+              readme_path.write_text(after, encoding='utf-8', newline='\n')
+          
+          assert len([name for name in expected if name.startswith('lean/')]) == 110
+          assert all((root / name).read_bytes() for name in expected)
+          assert all(hashlib.sha256((root / name).read_bytes()).hexdigest() == digest for name, digest in expected.items())
+          assert hashlib.sha256(lean_zip.read_bytes()).hexdigest() == 'fd9f9788f83e44eed7aeaeeb96def5b605c2b98e2eba6e641b4618cd1fea3ef4'
+          assert hashlib.sha256(bundle_zip.read_bytes()).hexdigest() == 'a21d42c4aeb538123dd032788f7e51c11704cced91053d61062ce3f56387adec'
+          print(json.dumps({'source_files': len(expected), 'lean_files': sum(name.endswith('.lean') for name in expected), 'byte_matches': len(expected), 'files': expected}, indent=2))
+          PY
+      - name: Commit the source tree and README
+        shell: bash
+        run: |
+          git config user.name SpectralOP
+          git config user.email 34817645+SpectralOP@users.noreply.github.com
+          git add -- README.md lean manuscript ancillary
+          if git diff --cached --quiet; then
+            echo 'Sources already match the published archives.'
+          else
+            git commit -m 'Publish unpacked Lean proof and editable manuscript sources'
+            git push origin HEAD:main
+          fi
